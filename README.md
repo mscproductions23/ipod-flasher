@@ -53,12 +53,14 @@ If you flash one of the "untested" models successfully, please open an issue so 
 
 ### Flatpak (recommended, works on Bazzite / Silverblue / any distro)
 
+One paste, no clone (needs `flatpak`, `curl` and `unzip`):
+
 ```sh
-git clone https://github.com/musicandsoundcollage/ipod-flasher
-cd ipod-flasher
-./build-flatpak.sh          # installs GNOME 50 runtime + builds + installs for your user
+curl -fsSL https://raw.githubusercontent.com/mscproductions23/ipod-flasher/main/bootstrap.sh | bash
 flatpak run com.musicandsoundcollage.IpodFlasher
 ```
+
+It downloads the source zip, installs the GNOME 50 runtime, builds and installs for your user.
 
 `build-flatpak.sh` uses `flatpak-builder` if your host has it, otherwise the `org.flatpak.Builder` Flatpak — so it works on immutable distros without layering anything.
 
