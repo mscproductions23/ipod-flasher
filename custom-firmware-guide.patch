@@ -1,0 +1,85 @@
+diff -ru -x __pycache__ -x .pytest_cache -x README.md orig/ipod-flasher/ipodflasher/maintain_page.py flasher/ipod-flasher/ipodflasher/maintain_page.py
+--- orig/ipod-flasher/ipodflasher/maintain_page.py	2026-09-08 00:40:33.000000000 -0500
++++ flasher/ipod-flasher/ipodflasher/maintain_page.py	2026-11-28 22:43:46.284119239 -0600
+@@ -90,6 +90,15 @@
+             g.add(er)
+         box.append(g)
+ 
++        # --- custom firmware ------------------------------------------------
++        g = Adw.PreferencesGroup(title="Custom firmware", description=reference.CUSTOM_FIRMWARE_NOTE)
++        for models, route, steps in reference.CUSTOM_FIRMWARE:
++            er = Adw.ExpanderRow(title=GLib.markup_escape_text(models), subtitle=GLib.markup_escape_text(route))
++            er.set_subtitle_lines(0)
++            er.add_row(row("Steps", steps))
++            g.add(er)
++        box.append(g)
++
+         # --- job panel ------------------------------------------------------
+         self.job = JobPanel(min_log_height=180)
+         self.job.on_busy_changed = self._on_busy
+diff -ru -x __pycache__ -x .pytest_cache -x README.md orig/ipod-flasher/ipodflasher/reference.py flasher/ipod-flasher/ipodflasher/reference.py
+--- orig/ipod-flasher/ipodflasher/reference.py	2026-09-08 00:41:42.000000000 -0500
++++ flasher/ipod-flasher/ipodflasher/reference.py	2026-11-28 22:43:26.308018130 -0600
+@@ -175,3 +175,31 @@
+         "Rockbox does not have a stable port for these. Stick with Apple firmware.",
+     ),
+ ]
++
++CUSTOM_FIRMWARE: list[tuple[str, str, str]] = [
++    # (models, route, steps)
++    (
++        "RepriseOS — iPod classic 6G / 6.5G / 7G (FAT32 or clean HFS+)",
++        "DFU via RepriseOS Installer (macOS, Windows, Linux). This app only prepares the stock iPod; it cannot do the DFU step.",
++        "1. Back up first (Maintain → Back up).\n"
++        "2. If the iPod is blank, flash stock Apple firmware with the Flash tab and boot it once. The installed Apple version may be older than 2.0.5.\n"
++        "3. Obtain Apple's iPod_38.2.0.5.ipsw yourself; the installer asks for it and this app does not download it.\n"
++        "4. Download RepriseOS Installer from repriseos.com/download or github.com/RepriseOS/installer/releases and run it on the host, not inside a Flatpak. Use a direct USB cable, no hub.\n"
++        "5. Put the iPod in DFU when the installer asks (Menu + Select ~12 s until the screen is black, backlight off). It builds a companion for this iPod's own identity; never copy it to another iPod.\n"
++        "6. Boot choice: no buttons = RepriseOS, hold Menu = Apple firmware, hold Play/Pause = Rockbox.\n"
++        "Caution: flashing or restoring with this app erases the music volume, including /osos-cfw.bin and /cfw-loader.bin, so RepriseOS would need reinstalling afterwards."
++    ),
++    (
++        "RevisionOS — iPod classic 6G / 6.5G / 7G (FAT32 only)",
++        "DFU via RevisionOS Installer (macOS, Windows, Linux); builds on RepriseOS and RevolaOS and adds .rvx extensions, games and Car Audio.",
++        "1. Back up first (Maintain → Back up).\n"
++        "2. If the iPod is blank, flash stock Apple firmware with the Flash tab (FAT32, which this app creates) and boot it once.\n"
++        "3. Obtain Apple's iPod_38.2.0.5.ipsw yourself.\n"
++        "4. Download RevisionOS Installer from github.com/aurelian-th/ipod-things/releases and run it on the host, not inside a Flatpak. It backs up the NOR flash, then asks for DFU (Menu + Select ~12 s until the screen is black).\n"
++        "5. Already on RepriseOS or RevolaOS? Use the installer's Migrate option in Disk Mode instead of a fresh install.\n"
++        "6. Hold Menu while booting to start Apple's firmware. Extensions live in /Revola/Extensions/.\n"
++        "Caution: flashing or restoring with this app erases /Revola/, so RevisionOS would need reinstalling afterwards."
++    ),
++]
++
++CUSTOM_FIRMWARE_NOTE = "Community custom firmware that keeps Apple's firmware and adds features (EQ, queue, dark mode, extensions). Only for iPod classic 6G / 6.5G / 7G. Installed over DFU by the project's own installer, not by this app. Not tested by this app's author."
+diff -ru -x __pycache__ -x .pytest_cache -x README.md orig/ipod-flasher/tests/test_maintain.py flasher/ipod-flasher/tests/test_maintain.py
+--- orig/ipod-flasher/tests/test_maintain.py	2026-09-08 00:37:12.000000000 -0500
++++ flasher/ipod-flasher/tests/test_maintain.py	2026-11-28 22:44:13.590257449 -0600
+@@ -6,7 +6,7 @@
+ 
+ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+ 
+-from ipodflasher import firmware, flasher, itunesdb, maintain  # noqa: E402
++from ipodflasher import firmware, flasher, itunesdb, maintain, reference  # noqa: E402
+ from ipodflasher.udisks import FakeUDisks  # noqa: E402
+ 
+ MIB = 1024 * 1024
+@@ -185,5 +185,18 @@
+         self.assertEqual(len(ids), len(set(ids)))
+ 
+ 
++class TestCustomFirmwareReference(unittest.TestCase):
++    def test_entries_and_note(self):
++        self.assertEqual(len(reference.CUSTOM_FIRMWARE), 2)
++        for entry in reference.CUSTOM_FIRMWARE:
++            self.assertEqual(len(entry), 3)
++            for part in entry:
++                self.assertIsInstance(part, str)
++                self.assertTrue(part.strip())
++        text = reference.CUSTOM_FIRMWARE_NOTE + " ".join(p for e in reference.CUSTOM_FIRMWARE for p in e)
++        self.assertIn("6.5G", text)
++        self.assertIn("DFU", text)
++
++
+ if __name__ == "__main__":
+     unittest.main()

@@ -49,6 +49,27 @@ Not supported: iPod touch (that's iOS — use `idevicerestore`), nano 4G and lat
 
 If you flash one of the "untested" models successfully, please open an issue so the catalog can be marked.
 
+### Custom firmware (RepriseOS, RevisionOS)
+
+Two community projects add features on top of Apple's firmware for the **iPod classic 6G / 6.5G / 7G** only:
+
+| Project | Hardware / storage | Install |
+|---|---|---|
+| [RepriseOS](https://github.com/RepriseOS/repriseos) | classic 6G / 6.5G / 7G, FAT32 or clean HFS+ | RepriseOS Installer (macOS, Windows, Linux) |
+| [RevisionOS](https://github.com/aurelian-th/ipod-things) (builds on RepriseOS and RevolaOS) | classic 6G / 6.5G / 7G, FAT32 only | RevisionOS Installer (macOS, Windows, Linux) |
+
+Both use Apple's `iPod_38.2.0.5.ipsw` (which you supply; this app does not download it). The iPod's currently installed Apple firmware may be older. Stock Apple firmware stays on the device: hold **Menu** at boot to get it.
+
+How this app fits:
+
+* **This app prepares the iPod; the project's installer does the custom install.** The installers flash over DFU using a BootROM exploit. This app cannot do DFU on Linux, and a Flatpak cannot either, so run the installer on the host.
+* Typical order: **Back up** (Maintain tab) → **Flash** stock Apple firmware if the card is blank (FAT32, which is what this app creates) → boot once → run the project's installer.
+* **Flashing or restoring with this app erases the music volume**, including `/osos-cfw.bin`, `/cfw-loader.bin` (RepriseOS) or `/Revola/` (RevisionOS). Reinstall the custom firmware afterwards. Never copy a RepriseOS companion between iPods; it is personalised per device.
+* An iFlash card only replaces the storage; the iPod's NOR flash and identity are unchanged, which is what the installers rely on.
+* A step-by-step version is in the app under **Maintain → Custom firmware**.
+
+**Not verified:** I have not run either installer on a real iPod. This section follows the two projects' own documentation. The classic 6G (2007 80 GB / thick 160 GB) also lacks the Mikey accessory chip, so inline remote and microphone support stay absent whatever firmware is installed.
+
 ## Install
 
 ### Flatpak (recommended, works on Bazzite / Silverblue / any distro)
