@@ -286,4 +286,8 @@ xvfb-run -a python3 tests/smoke_gui.py            # boots the real window agains
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Copyright (C) 2026 MSC Productions (musicandsoundcollage.com).
+
+**GNU General Public License v3.0 or later** — see [LICENSE](LICENSE). This lets the app include and build on other GPL projects (wInd3x, Rockbox's tools, RepriseOS/RevisionOS) so it can restore and flash iPods without a Mac or iTunes.
+
+Release 1.1.0 and earlier were published under the MIT license; those copies stay MIT. Changes from here on are GPL-3.0-or-later.
